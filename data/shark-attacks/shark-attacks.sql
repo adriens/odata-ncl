@@ -96,6 +96,9 @@ create table SHARK_ATTACKS_NCL (
 .mode csv
 .import --skip 1 shark-attacks-ncl.csv SHARK_ATTACKS_NCL
 
+ALTER TABLE SHARK_ATTACKS_NCL ADD COLUMN month_number INTEGER
+    GENERATED ALWAYS AS (CAST(strftime('%m', date) AS INTEGER)) VIRTUAL;
+
 update SHARK_ATTACKS_NCL set age=null where length(age) = 0;
 update SHARK_ATTACKS_NCL set code_cog=null where length(code_cog) = 0;
 update SHARK_ATTACKS_NCL set skark_size_centimeters=null where length(skark_size_centimeters) = 0;
@@ -163,11 +166,11 @@ from SHARK_ATTACKS_NCL
 group by month
 order by nb_attacks desc;
 
-select strftime('%m', date) as month,
+select month_number,
     count(*) as nb_attacks
 from SHARK_ATTACKS_NCL
-group by month
-order by month asc;
+group by month_number
+order by month_number asc;
 
 -- Nb attaques mortelles vs. non mortelles
 select is_fatal,
